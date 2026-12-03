@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>منيو بوابة أور</title>
 <meta property="og:title" content="منيو بوابة أور · UR GATE">
+<meta name="theme-color" content="#17130f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="منيو أور">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -17,7 +23,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 .top{background:var(--band);color:#f4efe6;padding:10px max(4vw,14px);display:flex;align-items:center;gap:12px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;margin-inline-end:auto}
 .brand svg{width:40px;height:38px}.brand b{font-size:19px;font-weight:800;line-height:1.1}.brand small{display:block;color:var(--gold);font-size:13px}
-.lg{background:transparent;border:1px solid #3a332b;color:#f4efe6;border-radius:999px;padding:8px 14px;min-height:40px}
+.lg[hidden]{display:none}.lg{background:transparent;border:1px solid #3a332b;color:#f4efe6;border-radius:999px;padding:8px 14px;min-height:40px}
 .band{padding:clamp(22px,4vw,48px) max(4vw,14px)}
 .wrap{max-width:1240px;margin:0 auto}
 h1{font-size:clamp(30px,5vw,46px);line-height:1.08;margin:0 0 6px;text-wrap:balance}
@@ -71,6 +77,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:24px 14px 36px
 <body>
 <header class="top">
   <a class="brand" href="#"><svg viewBox="0 0 100 96" aria-hidden="true"><g fill="none" stroke="#c9a646"><path d="M18 92V42a32 32 0 0 1 64 0v50" stroke-width="6"/><path d="M30 92V44a20 20 0 0 1 40 0v48" stroke-width="2.5"/></g><path d="M50 4l4 10-4 6-4-6z" fill="#c9a646"/></svg><span><b id="bt">بوابة أور</b><small id="bs">المنيو</small></span></a>
+  <button class="lg" id="inst" hidden>📲 ثبّت</button>
   <button class="lg" id="lg">English</button>
 </header>
 <main id="app"><div class="band"><div class="wrap"><p class="sub">جاري التحميل…</p></div></div></main>
@@ -80,8 +87,8 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:24px 14px 36px
 {
 const V = '2026-12-03T18:52:02.510Z';
 const T = {
-  ar:{brand:'بوابة أور',sub:'المنيو',lang:'English',all:'كل المنيوهات',items:'صنف',secs:'قسم',search:'ابحث عن صنف…',cur:'د.ع',so:'نفذ',none:'ماكو نتائج',homeT:'منيو بوابة أور',homeS:'اختار المنيو اللي تريده.',upd:'آخر تحديث'},
-  en:{brand:'UR GATE',sub:'Menu',lang:'عربي',all:'All menus',items:'items',secs:'sections',search:'Search the menu…',cur:'IQD',so:'Sold out',none:'No results',homeT:'UR GATE menu',homeS:'Pick a menu.',upd:'Updated'}
+  ar:{inst:'📲 ثبّت',instT:'ثبّت المنيو على موبايلك',instIos:'اضغط زر المشاركة ⬆️ أسفل الشاشة، بعدها «إضافة إلى الشاشة الرئيسية». يطلع المنيو أيقونة على موبايلك ويفتح مثل التطبيق.',brand:'بوابة أور',sub:'المنيو',lang:'English',all:'كل المنيوهات',items:'صنف',secs:'قسم',search:'ابحث عن صنف…',cur:'د.ع',so:'نفذ',none:'ماكو نتائج',homeT:'منيو بوابة أور',homeS:'اختار المنيو اللي تريده.',upd:'آخر تحديث'},
+  en:{inst:'📲 Install',instT:'Install the menu on your phone',instIos:'Tap the Share button ⬆️ at the bottom, then «Add to Home Screen». The menu becomes an icon on your phone and opens like an app.',brand:'UR GATE',sub:'Menu',lang:'عربي',all:'All menus',items:'items',secs:'sections',search:'Search the menu…',cur:'IQD',so:'Sold out',none:'No results',homeT:'UR GATE menu',homeS:'Pick a menu.',upd:'Updated'}
 };
 let lang = 'ar'; try { lang = localStorage.getItem('urmenu-lang') || 'ar'; } catch (e) {}
 let MENUS = [], AT = '';
@@ -96,7 +103,7 @@ const norm = (s) => String(s || '').toLowerCase().replace(/[أإآ]/g, 'ا').rep
 
 function route() {
   document.documentElement.lang = lang; document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
-  $('#lg').textContent = t('lang'); $('#bt').textContent = t('brand'); $('#bs').textContent = t('sub');
+  $('#lg').textContent = t('lang'); $('#inst').textContent = t('inst'); $('#bt').textContent = t('brand'); $('#bs').textContent = t('sub');
   $('#ft').textContent = AT ? `${t('upd')}: ${new Date(AT).toLocaleDateString(lang === 'en' ? 'en-GB' : 'ar-IQ')}` : '';
   const h = location.hash.slice(1);
   if (h) {
@@ -163,11 +170,22 @@ document.addEventListener('click', (e) => {
   const el = e.target.closest('button'); if (!el) { if (e.target.id === 'sheet') $('#sheet').classList.remove('open'); return; }
   const ds = el.dataset;
   if (el.id === 'lg') { lang = lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('urmenu-lang', lang); } catch (_) {} route(); return; }
+  if (el.id === 'inst') {
+    if (deferred) { deferred.prompt(); deferred.userChoice.finally(() => { deferred = null; $('#inst').hidden = true; }); return; }
+    $('#sbox').innerHTML = `<button class="x" data-close aria-label="close">×</button><div class="in" style="padding-top:22px"><h2>${esc(t('instT'))}</h2><p>${esc(t('instIos'))}</p></div>`;
+    $('#sheet').classList.add('open'); return;
+  }
   if ('close' in ds) { $('#sheet').classList.remove('open'); return; }
   if (ds.it) { const [m, i] = ds.it.split('|'); openItem(m, i); return; }
   if (ds.go) { document.getElementById(ds.go)?.scrollIntoView({ behavior: 'smooth' }); }
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#sheet').classList.remove('open'); });
+// «📲 ثبّت»: Android/Chrome offers its own install prompt; iPhone shows how to add it to the home screen.
+let deferred = null;
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; if (!standalone) $('#inst').hidden = false; });
+if (!standalone && /iphone|ipad|ipod/i.test(navigator.userAgent)) $('#inst').hidden = false;
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
 fetch('menus.json?v=' + encodeURIComponent(V), { cache: 'no-cache' }).then((r) => r.json()).then((j) => { MENUS = Array.isArray(j.menus) ? j.menus : []; AT = j.published_at || ''; route(); })
   .catch(() => { $('#app').innerHTML = '<div class="band"><p class="sub">ما گدرنا نحمّل المنيو، جرّب مرة ثانية.</p></div>'; });
